@@ -39,6 +39,40 @@ h2{font-size:20px;margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid 
 const B0=fetch('list.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());let B;
 const d64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const init=()=>{};
+const API="https://script.google.com/macros/s/AKfycbysfLxYjBRPRW0aW38QVL3s1DBkBd1961oU_0hXHkU-AMSY5kGs1qXc8JRrNGZT86xOng/exec";
+const b64=u=>{let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
+const kdf=async(pw,salt,use)=>{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,[use])};
+const sync=async pw=>{
+  const fs=[...document.querySelectorAll('.fill textarea')];if(!API||!fs.length)return;
+  const id=location.pathname.split('/').filter(Boolean).pop();
+  const old=document.getElementById('bsave');if(old)old.hidden=true;
+  const bar=document.createElement('div');
+  bar.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0;padding:14px;border:2px solid var(--accent,#44495a);border-radius:12px';
+  bar.innerHTML='<input id="svwho" placeholder="名前" style="min-height:44px;font-size:16px;padding:0 12px;border-radius:8px;border:1px solid #999;width:9em"><button type="button" id="svbtn" style="min-height:44px;padding:0 22px;font-weight:700;font-size:16px;border:0;border-radius:8px;background:var(--accent,#44495a);color:#fff">保存</button><span id="svst" style="font-size:14px"></span>';
+  const sec=fs[fs.length-1].closest('section')||document.getElementById('app');
+  const anchor=old?old.parentElement:null;if(anchor&&sec.contains(anchor))anchor.before(bar);else sec.append(bar);
+  const who=document.getElementById('svwho'),st=document.getElementById('svst'),btn=document.getElementById('svbtn');
+  try{who.value=localStorage.getItem('nagoya-brief-who')||''}catch(e){}
+  const fmt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes())};
+  st.textContent='読み込み中…';
+  try{const rs=await (await fetch(API+'?id='+id+'&t='+Date.now(),{cache:'no-store'})).json();let done=false;
+    for(const r of rs){try{const o=JSON.parse(r.d),k=await kdf(pw,d64(o.s),'decrypt');
+      const v=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(o.i)},k,d64(o.c))));
+      fs.forEach(a=>{if(v.v&&a.id in v.v)a.value=v.v[a.id]});st.textContent='最終保存：'+fmt(r.t)+(v.who?'　'+v.who:'');done=true;break}catch(e){}}
+    if(!done)st.textContent='まだ保存されていません'}catch(e){st.textContent='保存先に接続できません'}
+  btn.addEventListener('click',async()=>{
+    if(!who.value.trim()){st.textContent='名前を入れてください';who.focus();return}
+    try{localStorage.setItem('nagoya-brief-who',who.value.trim())}catch(e){}
+    btn.disabled=true;st.textContent='保存しています…';
+    try{const v={};fs.forEach(a=>v[a.id]=a.value);
+      const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await kdf(pw,salt,'encrypt');
+      const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({who:who.value.trim(),v}))));
+      const r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id,d:JSON.stringify({s:b64(salt),i:b64(iv),c:b64(c)})})})).json();
+      st.textContent=r.ok?'保存しました：'+fmt(Date.now())+'　'+who.value.trim():'保存できませんでした'}
+    catch(e){st.textContent='保存できませんでした。電波を確認してもう一度押してください'}
+    btn.disabled=false});
+};
+
 const gm=document.getElementById('gm');
 const RK='nagoya-brief-pw';
 const open_=async(pw,auto)=>{B=B||await B0;gm.textContent='開いています…';
@@ -49,7 +83,7 @@ const open_=async(pw,auto)=>{B=B||await B0;gm.textContent='開いています…
     document.getElementById('gate').remove();app.hidden=false;
     for(const sc of app.querySelectorAll('script')){const n=document.createElement('script');n.textContent=sc.textContent;sc.replaceWith(n)}
     try{localStorage.setItem(RK,pw)}catch(e){}
-    init();if(location.hash){const t=document.querySelector(location.hash);if(t)t.scrollIntoView()}
+    init();sync(pw).catch(()=>{});if(location.hash){const t=document.querySelector(location.hash);if(t)t.scrollIntoView()}
   }catch(err){if(auto){try{localStorage.removeItem(RK)}catch(e){}gm.textContent='';return}gm.textContent=(window.crypto&&crypto.subtle)?'パスワードが違います':'この画面では開けません。ブラウザで開いてください'}};
 document.getElementById('gf').addEventListener('submit',e=>{e.preventDefault();const pw=document.getElementById('pw').value.trim();if(pw)open_(pw,false)});
 let sv=null;try{sv=localStorage.getItem(RK)}catch(e){}if(sv)open_(sv,true);

@@ -32,8 +32,8 @@ h2{font-size:20px;margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid 
 </style>
 </head>
 <body>
-<div id="gate"><form id="gf"><h1>商談ブリーフ</h1><label for="pw">パスワードを入れてください</label>
-<input id="pw" type="password" autocomplete="off" autofocus><button type="submit">開く</button><p id="gm"></p></form></div>
+<div id="gate"><form id="gf" method="post" action="./"><h1>商談ブリーフ</h1><label for="pw">パスワードを入れてください</label>
+<input type="text" name="username" autocomplete="username" value="商談ブリーフ" readonly tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><input id="pw" name="password" type="password" autocomplete="current-password" autofocus><button type="submit">開く</button><p id="gm"></p></form></div>
 <div id="app" hidden></div>
 <script>{
 const B0=fetch('list.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());let B;
@@ -48,29 +48,45 @@ const sync=async pw=>{
   const old=document.getElementById('bsave');if(old)old.hidden=true;
   const bar=document.createElement('div');
   bar.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0;padding:14px;border:2px solid var(--accent,#44495a);border-radius:12px';
-  bar.innerHTML='<input id="svwho" placeholder="名前" style="min-height:44px;font-size:16px;padding:0 12px;border-radius:8px;border:1px solid #999;width:9em"><button type="button" id="svbtn" style="min-height:44px;padding:0 22px;font-weight:700;font-size:16px;border:0;border-radius:8px;background:var(--accent,#44495a);color:#fff">保存</button><span id="svst" style="font-size:14px"></span>';
+  bar.innerHTML='<input id="svwho" placeholder="名前" style="min-height:44px;font-size:16px;padding:0 12px;border-radius:8px;border:1px solid #999;width:9em"><span id="svst" style="font-size:14px"></span>';
   const sec=fs[fs.length-1].closest('section')||document.getElementById('app');
   const anchor=old?old.parentElement:null;if(anchor&&sec.contains(anchor))anchor.before(bar);else sec.append(bar);
-  const who=document.getElementById('svwho'),st=document.getElementById('svst'),btn=document.getElementById('svbtn');
+  const who=document.getElementById('svwho'),st=document.getElementById('svst');let busy=false,timer=null;
   try{who.value=localStorage.getItem('nagoya-brief-who')||''}catch(e){}
   const fmt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes())};
+  // 欄ごとに「誰がいつ」を出す
+  const tag={};fs.forEach(a=>{const s=document.createElement('div');s.style.cssText='font-size:12px;opacity:.75;margin-top:2px;min-height:1em';a.after(s);tag[a.id]=s});
+  // 自分が触った欄だけを保存する（他の人の欄を上書きしない）
+  const dirty=new Set();fs.forEach(a=>a.addEventListener('input',()=>dirty.add(a.id)));
+  const K=await kdf(pw,new TextEncoder().encode('nagoya-brief:'+id),'decrypt'),KE=await kdf(pw,new TextEncoder().encode('nagoya-brief:'+id),'encrypt');
+  const cache=new Map();
+  const dec=async d=>{if(cache.has(d))return cache.get(d);let v=null;try{const o=JSON.parse(d);const k=o.s?await kdf(pw,d64(o.s),'decrypt'):K;
+    v=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(o.i)},k,d64(o.c))))}catch(e){}cache.set(d,v);return v};
+  const load=async()=>{const rs=await (await fetch(API+'?id='+id+'&t='+Date.now(),{cache:'no-store'})).json();
+    const m={};let last=null;
+    for(const r of rs.slice().reverse()){const v=await dec(r.d);if(!v||!v.v)continue;for(const f in v.v)m[f]={val:v.v[f],who:v.who||'',t:r.t};last={who:v.who||'',t:r.t}}
+    fs.forEach(a=>{const x=m[a.id];if(!x)return;if(!dirty.has(a.id))a.value=x.val;tag[a.id].textContent=x.who+'　'+fmt(x.t)});
+    return last};
+  const show=l=>{st.textContent=l?'最終保存：'+fmt(l.t)+'　'+l.who:'まだ保存されていません'};
   st.textContent='読み込み中…';
-  try{const rs=await (await fetch(API+'?id='+id+'&t='+Date.now(),{cache:'no-store'})).json();let done=false;
-    for(const r of rs){try{const o=JSON.parse(r.d),k=await kdf(pw,d64(o.s),'decrypt');
-      const v=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(o.i)},k,d64(o.c))));
-      fs.forEach(a=>{if(v.v&&a.id in v.v)a.value=v.v[a.id]});st.textContent='最終保存：'+fmt(r.t)+(v.who?'　'+v.who:'');done=true;break}catch(e){}}
-    if(!done)st.textContent='まだ保存されていません'}catch(e){st.textContent='保存先に接続できません'}
-  btn.addEventListener('click',async()=>{
-    if(!who.value.trim()){st.textContent='名前を入れてください';who.focus();return}
+  try{show(await load())}catch(e){st.textContent='保存先に接続できません'}
+  setInterval(async()=>{if(busy||dirty.size||document.hidden)return;try{show(await load())}catch(e){}},30000);
+  const save=async()=>{clearTimeout(timer);
+    if(!dirty.size||busy)return;
+    if(!who.value.trim()){st.textContent='名前を入れると自動で保存されます';return}
     try{localStorage.setItem('nagoya-brief-who',who.value.trim())}catch(e){}
-    btn.disabled=true;st.textContent='保存しています…';
-    try{const v={};fs.forEach(a=>v[a.id]=a.value);
-      const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await kdf(pw,salt,'encrypt');
-      const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({who:who.value.trim(),v}))));
-      const r=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id,d:JSON.stringify({s:b64(salt),i:b64(iv),c:b64(c)})})})).json();
-      st.textContent=r.ok?'保存しました：'+fmt(Date.now())+'　'+who.value.trim():'保存できませんでした'}
-    catch(e){st.textContent='保存できませんでした。電波を確認してもう一度押してください'}
-    btn.disabled=false});
+    busy=true;st.textContent='保存しています…';const sent=new Set(dirty);
+    try{const v={};sent.forEach(f=>v[f]=document.getElementById(f).value);
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KE,new TextEncoder().encode(JSON.stringify({who:who.value.trim(),v}))));
+      const r=await (await fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id,d:JSON.stringify({i:b64(iv),c:b64(c)})})})).json();
+      if(r.ok){sent.forEach(f=>{if(document.getElementById(f).value===v[f])dirty.delete(f)});show(await load())}else st.textContent='保存できませんでした'}
+    catch(e){st.textContent='保存できませんでした。電波が戻ると自動で保存します'}
+    busy=false;if(dirty.size)timer=setTimeout(save,3000)};
+  fs.forEach(a=>a.addEventListener('input',()=>{clearTimeout(timer);st.textContent='入力中…';timer=setTimeout(save,2000)}));
+  fs.forEach(a=>a.addEventListener('blur',()=>save()));
+  who.addEventListener('change',()=>save());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 };
 
 const gm=document.getElementById('gm');

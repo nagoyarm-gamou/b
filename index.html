@@ -17,7 +17,10 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 li a{display:grid;gap:2px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}
 li a:focus-visible{outline:3px solid var(--band)}
 li b{font-family:"Consolas",monospace;font-size:15px}
-.n{font-size:17px;font-weight:700}.m{font-size:14px;color:var(--sub)}
+.n{font-size:17px;font-weight:700}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;max-width:760px;margin:0 auto}
+nav a{padding:8px 16px;border-radius:999px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:700}
+h2{font-size:20px;margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--band)}.m{font-size:14px;color:var(--sub)}
 </style>
 <style>
 #gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--band);color:var(--bandink)}
@@ -33,7 +36,7 @@ li b{font-family:"Consolas",monospace;font-size:15px}
 <input id="pw" type="password" autocomplete="off" autofocus><button type="submit">開く</button><p id="gm"></p></form></div>
 <div id="app" hidden></div>
 <script>{
-const B={"s": "Oa3ULOxBC3gT53O11LMM2Q==", "i": "8b5E9NDD3/mjgFEz", "c": "5hTPjRQxkSyo/HiqM0KGy/B35L4V6EumHVAfpv67U+xA88fbaqnyak/2R6/vem1pVMVj2VFnQiedL4XyRaMjk0feSSqv5UWeOYwFxranpva5E8XsNQ28EsC+FjXcXrqEXm2Rd1j6Ks5nzmw60ornsWfgYFwYlzvjwjt49IT6+bD6JgnhpmtbpA+Nc5tFC9tMVGlNZ/XEyFjforBkesWHD6+LHxJZOVwSQw9yAx15VceeuJXC3RDhbuyNICyGhffC3Fpon4GDSsvmzH9OuDlwI/tgqf9IZ8DuVwEfPgBseS5Wi9v7MRL0g1L4WbV5pG21vm4SD6X946lZprUHddck/wsKNv0aSHky0mPHqgMFSKQC"};
+const B={"s": "rSwcoiNsa/Hrn1gYzlD9iw==", "i": "dsrnXJbBT+LZu/tn", "c": "d3nBxoTA1DtIoTKz6Ss9nWEBkPFAhHZr7IRo+2kYA3jgv1+/pxNr5TIgWEzdnA76eJak1NkQFnnA98/Ka6PAWn7lfcGvGDLracYK+wFPRIe0edRjQqAAnfs8fsI0YHj60R1EujL4zFDUat/CG6wrz+04Rkhk6mQKnXi1jOEQOhFZZpG6xAaUuYOwh9EUTJ85lcsg6jSmUn7+RJPXhu+RovvglDq0DGQIzlgW8p60Kk61YVHKYmcAXE7iFOGcOzTZOOXIMUOVja4lPB3Fom18hPt9UqKW+fodU5C+fyNBG8kFFmweWGIWTl8/yjdoyht5pxIUFH5VopFJOJyDShjAoXBb6rgMFty0iHs77D/XnEBlKcWQBqWUq+eotM+BUd37UPooo7MN6xPHWzFgObV0a02DPumNDc2NSe/fqbkkp/aNEKNqOkEGIIN45dH4j9rd/ZVxvl8V7koPsXtAGPTOCpHOK9EXZlxerBDwsn3vY9MIiqppK5t2gfujKwSfxxjzDWz3sSHCLqW8VpohCsjeoHunxJNEj6MFiLtEnBm3HJR7Tr532W/7vN6uzWVwWBSG+6uhO0OvedzGN70DNx7KNKWBdOscURM="};
 const d64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const init=()=>{};
 const gm=document.getElementById('gm');

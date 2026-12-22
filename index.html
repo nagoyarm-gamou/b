@@ -1,1 +1,55 @@
-﻿<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>-</title></head><body></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商談ブリーフ</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f8fa,#121417);--ink:light-dark(#1f2329,#e8ebf0);--sub:light-dark(#5d6470,#aab1bd);--band:light-dark(#44495a,#2a2e3a);--bandink:#f6f7fb;--card:light-dark(#ffffff,#1b1e24);--line:light-dark(#dfe2e8,#343945);--soft:light-dark(#eceef3,#242832)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Yu Gothic","Meiryo",system-ui,sans-serif}
+h1{font-family:"Yu Mincho","MS Mincho",serif;font-weight:400;font-size:30px;margin:0}
+header{background:var(--band);color:var(--bandink);padding:28px 20px}
+main{max-width:760px;margin:0 auto;padding:16px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li a{display:grid;gap:2px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}
+li a:focus-visible{outline:3px solid var(--band)}
+li b{font-family:"Consolas",monospace;font-size:15px}
+.n{font-size:17px;font-weight:700}.m{font-size:14px;color:var(--sub)}
+</style>
+<style>
+#gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--band);color:var(--bandink)}
+#gate form{width:min(100%,360px);display:grid;gap:12px}
+#gate h1{font-size:26px}
+#gate input{min-height:48px;font-size:18px;padding:0 14px;border-radius:10px;border:0}
+#gate button{min-height:48px;font:700 17px "Yu Gothic","Meiryo",sans-serif;border:0;border-radius:10px;background:#fff;color:var(--band);cursor:pointer}
+#gate p{margin:0;font-size:14px;min-height:1.5em}
+</style>
+</head>
+<body>
+<div id="gate"><form id="gf"><h1>商談ブリーフ</h1><label for="pw">パスワードを入れてください</label>
+<input id="pw" type="password" autocomplete="off" autofocus><button type="submit">開く</button><p id="gm"></p></form></div>
+<div id="app" hidden></div>
+<script>{
+const B={"s": "Oa3ULOxBC3gT53O11LMM2Q==", "i": "8b5E9NDD3/mjgFEz", "c": "5hTPjRQxkSyo/HiqM0KGy/B35L4V6EumHVAfpv67U+xA88fbaqnyak/2R6/vem1pVMVj2VFnQiedL4XyRaMjk0feSSqv5UWeOYwFxranpva5E8XsNQ28EsC+FjXcXrqEXm2Rd1j6Ks5nzmw60ornsWfgYFwYlzvjwjt49IT6+bD6JgnhpmtbpA+Nc5tFC9tMVGlNZ/XEyFjforBkesWHD6+LHxJZOVwSQw9yAx15VceeuJXC3RDhbuyNICyGhffC3Fpon4GDSsvmzH9OuDlwI/tgqf9IZ8DuVwEfPgBseS5Wi9v7MRL0g1L4WbV5pG21vm4SD6X946lZprUHddck/wsKNv0aSHky0mPHqgMFSKQC"};
+const d64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const init=()=>{};
+const gm=document.getElementById('gm');
+const RK='nagoya-brief-pw';
+const open_=async(pw,auto)=>{gm.textContent='開いています…';
+  try{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d64(B.s),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+    const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(B.i)},k,d64(B.c));
+    const app=document.getElementById('app');app.innerHTML=new TextDecoder().decode(pt);
+    document.getElementById('gate').remove();app.hidden=false;
+    for(const sc of app.querySelectorAll('script')){const n=document.createElement('script');n.textContent=sc.textContent;sc.replaceWith(n)}
+    try{localStorage.setItem(RK,pw)}catch(e){}
+    init();if(location.hash){const t=document.querySelector(location.hash);if(t)t.scrollIntoView()}
+  }catch(err){if(auto){try{localStorage.removeItem(RK)}catch(e){}gm.textContent='';return}gm.textContent=(window.crypto&&crypto.subtle)?'パスワードが違います':'この画面では開けません。ブラウザで開いてください'}};
+document.getElementById('gf').addEventListener('submit',e=>{e.preventDefault();const pw=document.getElementById('pw').value.trim();if(pw)open_(pw,false)});
+let sv=null;try{sv=localStorage.getItem(RK)}catch(e){}if(sv)open_(sv,true);
+}</script>
+</body>
+</html>

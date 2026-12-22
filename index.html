@@ -36,12 +36,12 @@ h2{font-size:20px;margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid 
 <input id="pw" type="password" autocomplete="off" autofocus><button type="submit">開く</button><p id="gm"></p></form></div>
 <div id="app" hidden></div>
 <script>{
-const B={"s": "n6s8v12l9HmTm+2HimNhhA==", "i": "yjO8aljGlYDl9UTs", "c": "l9C5D6gRYT/UCJXlFWZYl9WRV6VLHGZi4zCxln7IZqhSjNWUgyQIUqPZQSdowJ8///N5bxi9TbPIqn7l865SSPJxxFB9G+o6IfIQ2t06STbdPARS1Zii4QMX/pH9iP3qWTes4T0nA2CSGFgVU2cjaXlErnZa3Omut1FyImBmXeLHMoSA6S3OiI2PiZijwnHYbTgZYdXTclUCf4odusLOqDKiZ9PS7eKBYoNXIPQlLKpSAsJbROBir6dhJ+LQGTwl/kgMludD7MtLrYo9tbfP+Emh1w5/hJjkAIw8ar58zK5igu/YBW7mnRATZte9FfDZwinmq+GPTVbAJ4h372R5/t/DgyuZrMEoZir4zlqds46FwBzt3mf3fLIPM5RAPxal97ShDbbj1rx4fICdHhDiCC0wa0YvCJmBKvpIjCeLzQ2Dd0Zq4T3pRVNWAgEpRi9F0hNFoPYGXK+ql3UOTeRvjfqUELLaypo75p2WN+QAiKfo5SLjxIQd0bBy7scKhdQWATSZrNyxJFHnVvHT+d2uQ5vlx2bkb3pyeAdJkc80CK4dFy5irr7gCjkXUjLZWMiggK5NvbePmnyyZUE7f4WEYKbVYmq6kBgQDBnjm85yuAWBNAkl68P88JNeOtMO967FLnTibrtw0T+lncbgWH2uBOC6KyptSdsIT3m6qZ6JOkiQFElvpViyIw7SDygbzKHU2hUauWI5p8RRvT3AMZujnEMy5YTUVoC5nWHcuv3HHW6b1OJUZnpv4PFntBf0xpkvTICLgLPyrmCEE8xNCBk66PSipuMdHRbaE/siyFsFiwKeV9Umk0hq9k99Q5agaxO0sQjFfuU3x3A6bqNyvmVZLInQZoYq8y22iTc/EOLFgxmsPkmX1TNcL2KSlUZkEgBnUnsggcMzQ1mofYeU+zNIgTFg4j+y2V5sKyEJfdq6/FG8u3Z3fF/fKUu2/v0e7MYdjUy3TudPKGx4w6xiBlK22begC+nHQeSiDWJec5LBeLaVN8H7bIbl5L8Pys/PojVA6oCblJS5t4TdeKr5lBKwCkTFwvSOJGPeigQdMQLQZkFHT2vraynpxjuh2riSWABI9WeRmhmVs/gjZzyBhMmPCzb2jYOmHuJF5I7ioG/KXqjepan75yn1NQ9G72wMIJb9bv7FAfklWefu7W4ThZVRlG5hNOfjI/ershZyiq2Q+Yw2QtE1aj51qmCwQCUO0S5F3UVXS0Z9h2yI3aeVxxPz4twYsf4VPFkbymjm0CtwPDyW95yBPzuQwTAq57HeSj4AidSD1/Hqyr/UgCgivXyzucq/SYn/wf1W7PtwXGB1DgxtjKgIM8KOAMSeBcISTfvdem1uunYavGzcLf27ftgRS3afmz7JiReHEGXZISaai71RQ1uAmHQCgtAsJ36GCU2FULdWz/Mkmfo454sPaHMOYRXR5qtp9T2CqL+yciCUL2y3dYn2fhlAbi9AvLBJMIBML/bx7mX2t+jf83eNkw7egAniyoOenp5VY6JtxUygzbHqLlh1jmytBmRGraKeM95Fv5uyuk2tm10/dEVywxdz3xnTZXZvAwRipKjok/uNDWs2Ati7mjdlDbd1tA=="};
+const B0=fetch('list.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());let B;
 const d64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const init=()=>{};
 const gm=document.getElementById('gm');
 const RK='nagoya-brief-pw';
-const open_=async(pw,auto)=>{gm.textContent='開いています…';
+const open_=async(pw,auto)=>{B=B||await B0;gm.textContent='開いています…';
   try{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d64(B.s),iterations:250000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
     const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:d64(B.i)},k,d64(B.c));

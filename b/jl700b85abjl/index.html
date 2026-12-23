@@ -91,6 +91,7 @@ ul.check li::before{content:"";position:absolute;left:2px;top:17px;width:13px;he
 #gate button{min-height:48px;font:700 17px "Yu Gothic","Meiryo",sans-serif;border:0;border-radius:10px;background:#fff;color:var(--band);cursor:pointer}
 #gate p{margin:0;font-size:14px;min-height:1.5em}
 </style>
+<style>html.auto #gate{display:none}</style><script>try{if(localStorage.getItem('nagoya-brief-pw'))document.documentElement.classList.add('auto')}catch(e){}</script>
 </head><body>
 <div id="gate"><form id="gf" method="post" action="./"><h1>商談ブリーフ</h1><label for="pw">パスワードを入れてください</label>
 <input type="text" name="username" autocomplete="username" value="商談ブリーフ" readonly tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><input id="pw" name="password" type="password" autocomplete="current-password" autofocus><button type="submit">開く</button><p id="gm"></p></form></div>
@@ -160,7 +161,7 @@ const open_=async(pw,auto)=>{gm.textContent='開いています…';
     for(const sc of app.querySelectorAll('script')){const n=document.createElement('script');n.textContent=sc.textContent;sc.replaceWith(n)}
     try{localStorage.setItem(RK,pw)}catch(e){}
     init();sync(pw).catch(()=>{});if(location.hash){const t=document.querySelector(location.hash);if(t)t.scrollIntoView()}
-  }catch(err){if(auto){try{localStorage.removeItem(RK)}catch(e){}gm.textContent='';return}gm.textContent=(window.crypto&&crypto.subtle)?'パスワードが違います':'この画面では開けません。ブラウザで開いてください'}};
+  }catch(err){if(auto){document.documentElement.classList.remove('auto');try{localStorage.removeItem(RK)}catch(e){}gm.textContent='';return}gm.textContent=(window.crypto&&crypto.subtle)?'パスワードが違います':'この画面では開けません。ブラウザで開いてください'}};
 document.getElementById('gf').addEventListener('submit',e=>{e.preventDefault();const pw=document.getElementById('pw').value.trim();if(pw)open_(pw,false)});
 let sv=null;try{sv=localStorage.getItem(RK)}catch(e){}if(sv)open_(sv,true);
 }</script>

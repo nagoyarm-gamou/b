@@ -44,14 +44,14 @@ const API="https://script.google.com/macros/s/AKfycbysfLxYjBRPRW0aW38QVL3s1DBkBd
 const b64=u=>{let s='';for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)};
 const kdf=async(pw,salt,use)=>{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,[use])};
 const sync=async pw=>{
-  const fs=[...document.querySelectorAll('.fill textarea')];if(!API||!fs.length)return;
+  const fs=[...document.querySelectorAll('.fill textarea,.fill input,.fill select')];if(!API||!fs.length)return;
   const id=location.pathname.split('/').filter(Boolean).pop();
   const old=document.getElementById('bsave');if(old)old.hidden=true;
   const bar=document.createElement('div');
   bar.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0;padding:14px;border:2px solid var(--accent,#44495a);border-radius:12px';
   bar.innerHTML='<input id="svwho" placeholder="名前" style="min-height:44px;font-size:16px;padding:0 12px;border-radius:8px;border:1px solid #999;width:9em"><span id="svst" style="font-size:14px"></span>';
   const sec=fs[fs.length-1].closest('section')||document.getElementById('app');
-  const anchor=old?old.parentElement:null;if(anchor&&sec.contains(anchor))anchor.before(bar);else sec.append(bar);
+  const nt=sec.querySelector('.note');if(nt)nt.after(bar);else{const anchor=old?old.parentElement:null;if(anchor&&sec.contains(anchor))anchor.before(bar);else sec.append(bar)}
   const who=document.getElementById('svwho'),st=document.getElementById('svst');let busy=false,timer=null;
   try{who.value=localStorage.getItem('nagoya-brief-who')||''}catch(e){}
   const fmt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return (d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes())};
@@ -84,7 +84,7 @@ const sync=async pw=>{
       if(r.ok){sent.forEach(f=>{if(document.getElementById(f).value===v[f])dirty.delete(f)});show(await load())}else st.textContent='保存できませんでした'}
     catch(e){st.textContent='保存できませんでした。電波が戻ると自動で保存します'}
     busy=false;if(dirty.size)timer=setTimeout(save,3000)};
-  fs.forEach(a=>a.addEventListener('input',()=>{clearTimeout(timer);st.textContent='入力中…';timer=setTimeout(save,2000)}));
+  fs.forEach(a=>a.addEventListener(a.tagName==='SELECT'?'change':'input',()=>{if(a.tagName==='SELECT')dirty.add(a.id);clearTimeout(timer);st.textContent='入力中…';timer=setTimeout(save,a.tagName==='SELECT'?300:2000)}));
   fs.forEach(a=>a.addEventListener('blur',()=>save()));
   who.addEventListener('change',()=>save());
   document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
